@@ -61,8 +61,6 @@ iframe#nl-badge-frame{display:none!important}
 <div id="msg"></div>
 
 <div id="hud">
-  <button class="btn" id="hudMode">Camera: front</button>
-  <button class="btn" id="hudPrev">Hide camera view</button>
   <button class="btn" id="hudFull">Fullscreen</button>
   <button class="btn" id="hudMusic" style="display:none">Music: on</button>
   <button class="btn" id="hudMenu">Menu</button>
@@ -96,6 +94,7 @@ iframe#nl-badge-frame{display:none!important}
       <button class="btn" id="segFront">In front of him</button>
       <button class="btn" id="segBack">Behind him</button>
     </div>
+    <button class="btn" id="prevBtn">Hide camera view</button>
   </div>
   <div class="row">
     <button class="btn big desk" id="startCam">Start</button>
@@ -217,19 +216,17 @@ function setMode(m){
   try { localStorage.setItem('sgf-mode', m); } catch(e){}
   $('#segFront').classList.toggle('on', m==='front');
   $('#segBack').classList.toggle('on', m==='back');
-  $('#hudMode').textContent = 'Camera: ' + (m==='front' ? 'front' : 'behind');
   prevWristY = null; prevTorsoY = null; prevT = 0; prevLw = null; prevRw = null;
 }
 $('#segFront').onclick = ()=>setMode('front');
 $('#segBack').onclick = ()=>setMode('back');
-$('#hudMode').onclick = ()=>{ setMode(mode==='front'?'back':'front'); flash(mode==='front'?'Camera in front':'Camera behind', 1.2); };
-$('#hudPrev').onclick = togglePreview;
+$('#prevBtn').onclick = togglePreview;
 $('#hudFull').onclick = toggleFull;
 $('#hudMenu').onclick = openMenu;
 function togglePreview(){ showPreview = !showPreview; updatePreviewVis(); }
 function updatePreviewVis(){
   pv.style.display = (input==='camera' && showPreview && state!=='setup') ? 'block' : 'none';
-  $('#hudPrev').textContent = showPreview ? 'Hide camera view' : 'Show camera view';
+  $('#prevBtn').textContent = showPreview ? 'Hide camera view' : 'Show camera view';
 }
 function toggleFull(){
   try{
@@ -336,7 +333,6 @@ async function startCamera(){
       catch(e){ landmarker = await PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
     }
     input = 'camera';
-    $('#hudMode').style.display = ''; $('#hudPrev').style.display = '';
     $('#hud').style.display = 'flex';
     enterStar();
   }catch(e){
@@ -353,7 +349,6 @@ $('#startCam').onclick = ()=>{
 };
 $('#startKeys').onclick = ()=>{
   audio(); input = 'keys';
-  $('#hudMode').style.display = 'none'; $('#hudPrev').style.display = 'none';
   $('#overlay').style.display = 'none';
   $('#hud').style.display = 'flex';
   startPlay();

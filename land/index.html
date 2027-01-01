@@ -1,5 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* no "Powered by Netlify" badge: it covers the toys and buttons */
 iframe#nl-badge-frame{display:none!important}
+#menuBtn{flex:none}#menuBtn svg{width:40px;height:40px}
+.cams{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.cams button{font:inherit;font-weight:800;font-size:15px;line-height:1.3;color:var(--ink);background:#e8f6ff;border:3px solid var(--ink);border-radius:999px;padding:5px 14px 3px;cursor:pointer}
 </style></head><body>
 <title>Silly Guy Land</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +49,7 @@ button.go.alt{font-size:18px;background:var(--paper);padding:4px 22px 1px;box-sh
     <div class="inv" id="inv"></div>
     <button class="btn" id="bagBtn" aria-label="Open the backpack"><svg viewBox="0 0 36 36" width="40" height="40"><path d="M12 9a6 6 0 0 1 12 0" fill="none" stroke="#24203a" stroke-width="3"/><rect x="6" y="9" width="24" height="23" rx="7" fill="#ff8c2b" stroke="#24203a" stroke-width="3"/><rect x="11" y="19" width="14" height="9" rx="3" fill="#ffd23f" stroke="#24203a" stroke-width="2.5"/></svg></button>
     <button class="btn" id="mapBtn" aria-label="Open the map"><div class="mini" id="mini"><i></i><i></i><i></i><i></i></div></button>
+    <button class="btn" id="menuBtn" aria-label="Open the menu"><svg viewBox="0 0 36 36"><path d="M8 11h20M8 18h20M8 25h20" stroke="#24203a" stroke-width="4" stroke-linecap="round"/></svg></button>
   </div>
   <button class="btn" id="talkBtn" aria-label="Hear what to do next" hidden><svg viewBox="0 0 36 36"><path d="M6 8h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H16l-7 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#ffd23f" stroke="#24203a" stroke-width="2.6" stroke-linejoin="round"/><circle cx="12" cy="17" r="2" fill="#24203a"/><circle cx="18" cy="17" r="2" fill="#24203a"/><circle cx="24" cy="17" r="2" fill="#24203a"/></svg></button>
   <div class="card" id="title">
@@ -54,6 +58,14 @@ button.go.alt{font-size:18px;background:var(--paper);padding:4px 22px 1px;box-sh
       <p>Tap where you want to fly. Turn the sound on so the silly guys can talk.</p>
       <button class="go" id="play">Play</button>
       <button class="go alt" id="cont">Map</button>
+      <div id="camTitle"></div>
+    </div>
+  </div>
+  <div class="card" id="menuCard" hidden>
+    <div class="box">
+      <h1>Menu</h1>
+      <button class="go" id="menuClose">Keep playing</button>
+      <div id="camMenu"></div>
     </div>
   </div>
   <div class="card" id="mapCard" hidden>

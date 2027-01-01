@@ -16,20 +16,23 @@ document.body.appendChild(pv);
 const pctx = pv.getContext('2d');
 
 const panel = document.createElement('div');
-panel.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;z-index:9999;font:800 14px "Baloo 2",system-ui,sans-serif;opacity:.55';
-panel.onmouseenter = ()=>panel.style.opacity = 1; panel.onmouseleave = ()=>panel.style.opacity = .55;
+panel.className = 'cams';
 const mk = (txt)=>{ const b = document.createElement('button'); b.textContent = txt;
-  b.style.cssText = 'font:inherit;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#24203a;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer';
   panel.appendChild(b); return b; };
-const bCam = mk('📷 Camera play'), bMode = mk(''), bView = mk('Hide view');
-document.body.appendChild(panel);
+const bCam = mk('📷 Camera play'), bMode = mk(''), bView = mk('Hide camera view');
+// the camera buttons live on the title card, and in the menu card while playing. Nothing stays on screen during play.
+const menuCard = document.getElementById('menuCard');
+document.getElementById('camTitle').appendChild(panel);
+document.getElementById('menuBtn').onclick = ()=>{ document.getElementById('camMenu').appendChild(panel); menuCard.hidden = false; };
+document.getElementById('menuClose').onclick = ()=>{ menuCard.hidden = true; };
+menuCard.onclick = e=>{ if(e.target === menuCard) menuCard.hidden = true; };
 
 let mode = 'front'; try { mode = localStorage.getItem('sgl-cam-mode') || 'front'; } catch(e){}
 let on = false, landmarker = null, lastVT = -1, vw = 640, vh = 480, sm = null, lastSeen = 0, showView = true;
 const setModeLabel = ()=>{ bMode.textContent = mode === 'front' ? 'Camera: in front' : 'Camera: behind'; };
 setModeLabel();
 bMode.onclick = ()=>{ mode = mode === 'front' ? 'back' : 'front'; try { localStorage.setItem('sgl-cam-mode', mode); } catch(e){} setModeLabel(); };
-bView.onclick = ()=>{ showView = !showView; bView.textContent = showView ? 'Hide view' : 'Show view'; pv.style.display = on && showView ? 'block' : 'none'; };
+bView.onclick = ()=>{ showView = !showView; bView.textContent = showView ? 'Hide camera view' : 'Show camera view'; pv.style.display = on && showView ? 'block' : 'none'; };
 addEventListener('keydown', e=>{ if(e.key === 'f' || e.key === 'F') bMode.onclick(); if(e.key === 'p' || e.key === 'P') bView.onclick(); });
 
 bCam.onclick = async ()=>{
