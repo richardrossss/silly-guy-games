@@ -679,9 +679,9 @@ function openSalad(){S.ov={type:'salad',slots:[null,null,null],need:['lettuce','
       if(this.slots.every(Boolean)){this.stir=1;sfx.squeeze();setTimeout(()=>{S.salad++;sfx.chime();talk(guides[1],'Chop chop! A yummy salad!','Salad!',true);this.slots=[null,null,null];
         if(!(S.vt.lettuce&&S.vt.tomato&&S.vt.cucumber))setTimeout(()=>{if(S.ov===this)S.ov=null},1300)},900)}return}}};
   talk(guides[1],'Find the lettuce, the tomato and the cucumber!','Lettuce, tomato, cucumber!',true)}
-/* colored block pattern puzzle (Block Land bridges) */
+/* colored block pattern puzzle (Block Land bridges). Blocks are only spent when the bridge is finished, and placed blocks stay put if he leaves and comes back */
 const BC={r:'#ff4d4d',b:'#3fa7ff',y:'#ffd23f'},BCN={r:'red',b:'blue',y:'yellow'};
-function openPattern(pattern,hintN,cb,who,onDone){S.ov={type:'pattern',filled:0,shake:{},btns:[],
+function openPattern(pattern,hintN,cb,who,spot,onDone){const have=k=>cb[k]-(S.ov.filled>=pattern.length?[]:pattern.slice(0,S.ov.filled)).filter(c=>c===k).length;S.ov={type:'pattern',filled:spot.fill||0,shake:{},btns:[],
   draw(t){dim();panel(12,16,vw-24,vh-32,'#fff7e6');label('Build the bridge!',vw/2,62,24);
     const n=pattern.length,ss=Math.min(64,(vw-60)/n-6),y=vh*.3,x0=vw/2-(n*(ss+6)-6)/2;
     for(let i=0;i<n;i++){const x=x0+i*(ss+6);if(i<this.filled){ctx.fillStyle=BC[pattern[i]];ctx.strokeStyle=INK;ctx.lineWidth=3;rr(x,y,ss,ss,8);ctx.fill();ctx.stroke();circ(x+ss*.35,y+ss*.4,2.5,INK);circ(x+ss*.65,y+ss*.4,2.5,INK)}
@@ -690,13 +690,13 @@ function openPattern(pattern,hintN,cb,who,onDone){S.ov={type:'pattern',filled:0,
       if(i===this.filled){star(x+ss/2,y-16+Math.sin(t*6)*4,9,'#ffd23f',t*2)}}
     ctx.fillStyle='#5ec8ff';ctx.fillRect(x0-20,y+ss+12,n*(ss+6)+34,30);
     const ks=['r','b','y'],bw=Math.min(100,(vw-60)/3),by=vh-160;this.btns=[];
-    ks.forEach((k,i)=>{const x=vw/2+(i-1)*(bw+12),sh=this.shake[k]>0?Math.sin(t*50)*6*this.shake[k]:0;if(this.shake[k]>0)this.shake[k]-=1/40;ctx.save();ctx.globalAlpha=cb[k]>0?1:.4;ctx.fillStyle=BC[k];ctx.strokeStyle=INK;ctx.lineWidth=4;rr(x-bw/2+sh,by,bw,bw,14);ctx.fill();ctx.stroke();label(String(cb[k]),x+sh,by+bw*.62,30,'#fff');ctx.restore();this.btns.push({k,x:x-bw/2,y:by,w:bw})});
+    ks.forEach((k,i)=>{const x=vw/2+(i-1)*(bw+12),sh=this.shake[k]>0?Math.sin(t*50)*6*this.shake[k]:0;if(this.shake[k]>0)this.shake[k]-=1/40;ctx.save();ctx.globalAlpha=have(k)>0?1:.4;ctx.fillStyle=BC[k];ctx.strokeStyle=INK;ctx.lineWidth=4;rr(x-bw/2+sh,by,bw,bw,14);ctx.fill();ctx.stroke();label(String(have(k)),x+sh,by+bw*.62,30,'#fff');ctx.restore();this.btns.push({k,x:x-bw/2,y:by,w:bw})});
     drawCloseBtn()},
-  tap(sx,sy){if(hitClose(sx,sy))return ovClose();for(const b of this.btns)if(sx>b.x&&sx<b.x+b.w&&sy>b.y&&sy<b.y+b.w){const k=b.k;
-      if(cb[k]<=0){talk(who,'We need more '+BCN[k]+' blocks! Pick them up!','More '+BCN[k]+'!',true);return}
-      if(pattern[this.filled]!==k){this.shake[k]=1;buzz();talk(who,'Look at the pattern! '+pattern.slice(0,Math.max(hintN,3)).map(c=>BCN[c]).join(', ')+'...','Look at the pattern!',true);return}
-      cb[k]--;this.filled++;sfx.pop();tone(400+this.filled*70,.15,'triangle',.08);
-      if(this.filled>=pattern.length){sfx.chime();setTimeout(()=>{if(S.ov===this)S.ov=null;onDone()},700)}return}}};
+  tap(sx,sy){if(this.filled>=pattern.length)return;if(hitClose(sx,sy))return ovClose();for(const b of this.btns)if(sx>b.x&&sx<b.x+b.w&&sy>b.y&&sy<b.y+b.w){const k=b.k;
+      if(pattern[this.filled]!==k){this.shake[k]=1;buzz();talk(who,'Oops! Not that one! Try again!','Try again!',true);return}
+      if(have(k)<=0){talk(who,'We need more '+BCN[k]+' blocks! Pick them up!','More '+BCN[k]+'!',true);return}
+      this.filled++;spot.fill=this.filled;sfx.pop();tone(400+this.filled*70,.15,'triangle',.08);
+      if(this.filled>=pattern.length){for(const c of pattern)cb[c]--;sfx.chime();setTimeout(()=>{if(S.ov===this)S.ov=null;onDone()},700)}return}}};
   talk(who,'Finish the pattern to build the bridge!','Finish the pattern!',true)}
 /* instruments */
 function playNote(f,style){if(style==='piano'||style==='floor'){tone(f,.9,'triangle',.16);tone(f*2,.5,'sine',.05)}else if(style==='bells'||style==='chimes'||style==='teeth'){tone(f*2,1.3,'sine',.14);tone(f*4,.6,'sine',.04)}else{tone(f,.5,'sine',.18);tone(f*3,.15,'triangle',.05)}}
@@ -1108,8 +1108,8 @@ function makeBlocks(){
   B.interact=(e,arrived)=>{
     if(e.kind==='pow'){if(!B.power){B.power=true;sfx.chime();sfx.zap();burst(e.x,e.y-70,36,COLS,300);talk(B.blocky,'Block power! Tap the blocks to blast them away!','Blast the blocks!',true)}return true}
     if(e.kind==='bridge'){const done=B['br'+e.i];if(done||S.ov)return true;if(!arrived&&(e.cd||0)>S.t)return true;e.cd=S.t+8;
-      if(e.i===1)openPattern(['r','b','r','b'],2,B.cb,B.blocky,()=>{B.br1=true;S.shake=.5;sfx.drum();talk(B.blocky,'You built the bridge! Cross the water!','Cross the water!',true)});
-      else{if(!B.gateOpen)return true;openPattern(['r','y','b','r','y','b'],3,B.cb,B.blocky,()=>{B.br2=true;S.shake=.5;sfx.drum();talk(B.blocky,'Another bridge! Now blast through the giant block wall!','Blast the wall!',true)})}return true}
+      if(e.i===1)openPattern(['r','b','r','b'],2,B.cb,B.blocky,e,()=>{B.br1=true;S.shake=.5;sfx.drum();talk(B.blocky,'You built the bridge! Cross the water!','Cross the water!',true)});
+      else{if(!B.gateOpen)return true;openPattern(['r','y','b','r','y','b'],3,B.cb,B.blocky,e,()=>{B.br2=true;S.shake=.5;sfx.drum();talk(B.blocky,'Another bridge! Now blast through the giant block wall!','Blast the wall!',true)})}return true}
     if(e.kind==='xgate'){if(arrived&&!B.gateOpen)talk(B.blocky,B.keyObj.got?'Use the key!':'The gate is locked! Find the key!',null,true);return true}
     if(e.kind==='guy'&&e.role==='guide'&&arrived){const [a,b]=B.line();talk(e,a,b,true);return true}
     if(e.kind==='guy'&&e.pile>0&&arrived){if(B.power)blast(e);else talk(e,'Help! I am stuck!',null,true);return true}
